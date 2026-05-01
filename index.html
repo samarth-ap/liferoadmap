@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samarth's Life Road Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Lato:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --road-w: 340px;
+      --grass:  #4e6e38;
+      --cream:  #f7f2e8;
+      --ink:    #1c1208;
+      --muted:  #6b5a40;
+      --accent: #7a3b12;
+      --road:   #2c2822;
+      --card-offset: 185px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Lato', Arial, sans-serif;
+      background: var(--grass);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ── GRASS BACKGROUND ── */
+    .grass-bg {
+      position: fixed; inset: 0; z-index: -3;
+      background:
+        radial-gradient(ellipse at 20% 30%, #5a7d42 0%, transparent 40%),
+        radial-gradient(ellipse at 78% 68%, #3f6030 0%, transparent 40%),
+        radial-gradient(ellipse at 55% 88%, #476836 0%, transparent 38%),
+        radial-gradient(ellipse at 62% 12%, #527840 0%, transparent 36%),
+        var(--grass);
+    }
+
+    /* ── TREES ── */
+    .trees-layer {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      display: flex; justify-content: space-between;
+    }
+    .tree-col {
+      width: 14%; display: flex; flex-direction: column;
+      justify-content: space-around; padding: 60px 0;
+    }
+    .tree-col.right { align-items: flex-end; }
+    .tree { font-size: clamp(2rem, 3vw, 3.4rem); opacity: .9; }
+
+    /* ── ROAD ── */
+    .road-spine {
+      position: fixed; top: 0; left: 50%; transform: translateX(-50%);
+      width: var(--road-w); height: 100%; z-index: 0;
+      background: var(--road);
+      border-left: 4px solid #d4caba;
+      border-right: 4px solid #d4caba;
+      pointer-events: none;
+    }
+    /* two lanes — left dash */
+    .road-spine::before {
+      content: ''; position: absolute;
+      left: calc(50% - 28px); top: 0; width: 4px; height: 100%;
+      background: repeating-linear-gradient(
+        to bottom, #d4caba 0, #d4caba 24px, transparent 24px, transparent 52px
+      );
+    }
+    /* right dash */
+    .road-spine::after {
+      content: ''; position: absolute;
+      left: calc(50% + 24px); top: 0; width: 4px; height: 100%;
+      background: repeating-linear-gradient(
+        to bottom, #d4caba 0, #d4caba 24px, transparent 24px, transparent 52px
+      );
+    }
+
+    section { position: relative; z-index: 1; }
+
+    /* ════════════════
+       HERO
+    ════════════════ */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 60px 20px 80px; text-align: center;
+    }
+
+    .hero-legend {
+      background: var(--cream);
+      border: 2px solid rgba(60,35,10,.18);
+      border-radius: 4px;
+      padding: clamp(28px,4vw,50px) clamp(36px,6vw,80px);
+      box-shadow: 0 4px 20px rgba(0,0,0,.14);
+      display: flex; flex-direction: column; align-items: center; gap: 0;
+      max-width: 520px; width: 88vw;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Lato', sans-serif;
+      font-size: .7rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 14px;
+    }
+    .hero-rule {
+      width: 100%; height: 1px;
+      background: rgba(60,35,10,.15);
+      margin: 14px 0;
+    }
+    .hero-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 700; color: var(--ink);
+      line-height: 1.1; letter-spacing: -.5px;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      font-weight: 400; font-style: italic;
+      color: var(--accent); letter-spacing: .5px;
+      margin-top: 4px;
+    }
+    .hero-class {
+      font-family: 'Lato', sans-serif;
+      font-size: .7rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted); margin-top: 14px;
+    }
+
+    .scroll-cue {
+      margin-top: 40px;
+      font-family: 'Lato', sans-serif;
+      font-size: .7rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--cream); opacity: .75;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      animation: nudge 2.5s ease-in-out infinite;
+    }
+    .scroll-cue .arr { font-size: 1.2rem; }
+    @keyframes nudge {
+      0%,100% { transform: translateY(0);   opacity: .5; }
+      50%      { transform: translateY(7px); opacity: .9; }
+    }
+
+    /* ════════════════
+       WAYSTATION SECTIONS
+    ════════════════ */
+    .waystation {
+      position: relative; min-height: 80vh;
+      display: flex; align-items: center; padding: 60px 0;
+    }
+
+    /* road pin */
+    .ws-pin {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center;
+      z-index: 5; pointer-events: none;
+    }
+    .ws-pin .dot {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--cream); border: 3px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(0,0,0,.3);
+    }
+    .ws-pin .stem { width: 2px; height: 32px; background: var(--accent); opacity: .5; }
+
+    /* compact card */
+    .ws-card {
+      position: absolute; top: 50%;
+      transform: translateY(calc(-50% + 20px));
+      width: clamp(200px, 24vw, 290px);
+      background: var(--cream);
+      border: 1.5px solid rgba(60,35,10,.14);
+      border-top: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: 20px 18px 16px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity .55s ease, transform .55s ease, box-shadow .2s;
+      text-align: center;
+      box-shadow: 0 3px 14px rgba(0,0,0,.13);
+    }
+    .ws-card.visible { opacity: 1; transform: translateY(-50%); }
+    .ws-card:hover {
+      box-shadow: 0 6px 22px rgba(0,0,0,.2);
+      border-color: rgba(122,59,18,.35);
+    }
+    .ws-card:hover .ws-hint { opacity: 1; }
+
+    .waystation.left  .ws-card { right: calc(50% + var(--card-offset)); }
+    .waystation.right .ws-card { left:  calc(50% + var(--card-offset)); }
+
+    .ws-meta {
+      font-size: .7rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 10px; font-weight: 700;
+    }
+    .ws-svg { width: 76px; height: 76px; margin: 0 auto 12px; display: block; object-fit: contain; }
+    .ws-rule-compact {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: .88rem; font-style: italic;
+      color: var(--accent); line-height: 1.45; margin-bottom: 12px;
+    }
+    .ws-hint {
+      font-size: .7rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted); opacity: .5; transition: opacity .2s;
+    }
+
+    /* ════════════════
+       DRIVEWAY CARD
+    ════════════════ */
+    .driveway-card {
+      position: absolute; top: 50%;
+      transform: translateY(calc(-50% + 20px));
+      right: calc(50% + var(--card-offset));
+      width: clamp(240px, 30vw, 380px);
+      background: var(--cream);
+      border: 1.5px solid rgba(60,35,10,.14);
+      border-top: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: clamp(18px,3vw,28px);
+      opacity: 0; transition: opacity .65s ease, transform .65s ease;
+      box-shadow: 0 3px 14px rgba(0,0,0,.13);
+    }
+    .driveway-card.visible { opacity: 1; transform: translateY(-50%); }
+
+    .driveway-meta {
+      font-size: .7rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 6px; font-weight: 700;
+    }
+    .driveway-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.4rem; font-weight: 700; color: var(--ink);
+      margin-bottom: 12px;
+    }
+    .driveway-icon-inline {
+      width: 64px; height: 64px; margin: 0 0 12px; display: block; object-fit: contain;
+    }
+    .driveway-text {
+      font-size: .9rem; line-height: 1.8; color: var(--ink);
+    }
+
+    .ws-pin.green .dot {
+      background: var(--cream); border-color: var(--accent);
+    }
+
+    /* ════════════════
+       MODAL
+    ════════════════ */
+    .modal {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; pointer-events: none; opacity: 0;
+      transition: opacity .25s ease;
+    }
+    .modal.open { pointer-events: all; opacity: 1; }
+
+    .modal-backdrop {
+      position: absolute; inset: 0;
+      background: rgba(20,12,4,.6);
+    }
+    .modal-panel {
+      position: relative; z-index: 1;
+      background: var(--cream);
+      border: 1.5px solid rgba(60,35,10,.15);
+      border-radius: 4px;
+      width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
+      padding: clamp(24px,4vw,44px);
+      box-shadow: 0 12px 48px rgba(0,0,0,.25);
+      transform: translateY(24px);
+      transition: transform .3s cubic-bezier(.22,1,.36,1);
+      scrollbar-width: thin; scrollbar-color: #c8a87a transparent;
+    }
+    .modal.open .modal-panel { transform: translateY(0); }
+
+    .modal-close {
+      float: right; margin-left: 16px;
+      width: 30px; height: 30px; line-height: 30px; text-align: center;
+      border: 1.5px solid rgba(60,35,10,.2);
+      border-radius: 50%; cursor: pointer; font-size: 1rem;
+      background: transparent; color: var(--muted);
+      transition: background .15s, color .15s;
+      font-family: 'Lato', sans-serif;
+    }
+    .modal-close:hover { background: var(--accent); color: var(--cream); border-color: var(--accent); }
+
+    .modal-meta {
+      font-size: .7rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 4px; font-weight: 700;
+    }
+    .modal-rule-line { width: 40px; height: 2px; background: var(--accent); margin: 10px 0 14px; }
+    .modal-rule {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1rem,2vw,1.2rem); font-style: italic;
+      color: var(--accent); line-height: 1.45;
+      margin-bottom: 22px; padding-bottom: 18px;
+      border-bottom: 1px solid rgba(60,35,10,.1);
+    }
+    .modal-section { margin-bottom: 20px; }
+    .section-label {
+      font-size: .7rem; letter-spacing: 2px; text-transform: uppercase;
+      margin-bottom: 8px; font-weight: 700;
+    }
+    .section-label.book { color: var(--muted); }
+    .section-label.you  { color: var(--accent); }
+    .modal-text {
+      font-size: .9rem; line-height: 1.8; color: var(--ink);
+    }
+
+    /* footer */
+    .road-end {
+      text-align: center; padding: 36px 20px;
+      font-size: .7rem; letter-spacing: 2px; text-transform: uppercase;
+      color: rgba(247,242,232,.4); font-weight: 700;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 860px) {
+      :root { --road-w: 220px; --card-offset: 125px; }
+      .waystation { min-height: 60vh; padding: 130px 0 60px; }
+      .ws-card, .driveway-card {
+        position: relative !important; top: auto !important;
+        left: auto !important; right: auto !important;
+        transform: translateY(20px) !important;
+        width: 80vw; max-width: 360px; margin: 0 auto;
+      }
+      .ws-card.visible,
+      .driveway-card.visible { transform: none !important; }
+      .waystation.left,.waystation.right { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="grass-bg"></div>
+<div class="trees-layer" id="trees"></div>
+<div class="road-spine"></div>
+
+<!-- ══════════════════════════════
+     HERO
+══════════════════════════════ -->
+<section class="hero">
+  <div class="hero-legend">
+    <div class="hero-eyebrow">Born a Crime &nbsp;·&nbsp; Trevor Noah</div>
+    <div class="hero-rule"></div>
+    <h1 class="hero-name">Samarth's</h1>
+    <h2 class="hero-title">Life Road Map</h2>
+    <div class="hero-rule"></div>
+    <div class="hero-class">P2 &nbsp;·&nbsp; Mr. Ball &nbsp;·&nbsp; English</div>
+  </div>
+  <div class="scroll-cue">
+    <span>Scroll to begin</span>
+    <span class="arr">↓</span>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     WAYSTATION 1
+══════════════════════════════ -->
+<section class="waystation left" id="ws1">
+  <div class="ws-pin"><div class="dot"></div><div class="stem"></div></div>
+  <div class="ws-card" onclick="openModal('m1')">
+    <div class="ws-meta">Stop 1 &nbsp;·&nbsp; Ch. 1–2</div>
+    <img class="ws-svg" src="mridanga.png" alt="Mridanga drum" />
+    <div class="ws-rule-compact">Perspective shapes your experience.</div>
+    <div class="ws-hint">Read more &nbsp;↗</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     WAYSTATION 2
+══════════════════════════════ -->
+<section class="waystation right" id="ws2">
+  <div class="ws-pin"><div class="dot"></div><div class="stem"></div></div>
+  <div class="ws-card" onclick="openModal('m2')">
+    <div class="ws-meta">Stop 2 &nbsp;·&nbsp; Ch. 5–6</div>
+    <img class="ws-svg" src="violin.png" alt="Violin" />
+    <div class="ws-rule-compact">Your environment doesn't define your potential.</div>
+    <div class="ws-hint">Read more &nbsp;↗</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     WAYSTATION 3
+══════════════════════════════ -->
+<section class="waystation left" id="ws3">
+  <div class="ws-pin"><div class="dot"></div><div class="stem"></div></div>
+  <div class="ws-card" onclick="openModal('m3')">
+    <div class="ws-meta">Stop 3 &nbsp;·&nbsp; Ch. 7–8</div>
+    <img class="ws-svg" src="8053-removebg-preview (1).png" alt="Group of friends" />
+    <div class="ws-rule-compact">You can't own what you love.</div>
+    <div class="ws-hint">Read more &nbsp;↗</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     WAYSTATION 4
+══════════════════════════════ -->
+<section class="waystation right" id="ws4">
+  <div class="ws-pin"><div class="dot"></div><div class="stem"></div></div>
+  <div class="ws-card" onclick="openModal('m4')">
+    <div class="ws-meta">Stop 4 &nbsp;·&nbsp; Ch. 11–12</div>
+    <img class="ws-svg" src="mit.png" alt="MIT logo" />
+    <div class="ws-rule-compact">Regret is worse than rejection, so take the risk.</div>
+    <div class="ws-hint">Read more &nbsp;↗</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     WAYSTATION 5
+══════════════════════════════ -->
+<section class="waystation left" id="ws5">
+  <div class="ws-pin"><div class="dot"></div><div class="stem"></div></div>
+  <div class="ws-card" onclick="openModal('m5')">
+    <div class="ws-meta">Stop 5 &nbsp;·&nbsp; Ch. 15–16</div>
+    <img class="ws-svg" src="gc.png" alt="Chat bubbles" />
+    <div class="ws-rule-compact">It's easy to ignore the impact of your actions when you can't see the person you're affecting.</div>
+    <div class="ws-hint">Read more &nbsp;↗</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     WAYSTATION 6
+══════════════════════════════ -->
+<section class="waystation right" id="ws6">
+  <div class="ws-pin"><div class="dot"></div><div class="stem"></div></div>
+  <div class="ws-card" onclick="openModal('m6')">
+    <div class="ws-meta">Stop 6 &nbsp;·&nbsp; Ch. 17–18</div>
+    <img class="ws-svg" src="trash.png" alt="Trash bag" />
+    <div class="ws-rule-compact">Discipline from love is preparation, not punishment.</div>
+    <div class="ws-hint">Read more &nbsp;↗</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     DRIVEWAY
+══════════════════════════════ -->
+<section class="waystation" id="driveway" style="min-height:90vh;">
+  <div class="ws-pin green"><div class="dot"></div><div class="stem"></div></div>
+  <div class="driveway-card">
+    <div class="driveway-meta">Final Destination</div>
+    <div class="driveway-title">The Driveway</div>
+    <svg class="driveway-icon-inline" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="8" width="80" height="50" rx="5" fill="#2a3a1a" stroke="#3a6b2a" stroke-width="2.5"/>
+      <rect x="16" y="14" width="68" height="38" rx="3" fill="#1a2810"/>
+      <rect x="22" y="20" width="28" height="3.5" rx="1.5" fill="#7ab860" opacity=".7"/>
+      <rect x="22" y="27" width="42" height="3" rx="1.5" fill="#7ab860" opacity=".45"/>
+      <rect x="22" y="33" width="34" height="3" rx="1.5" fill="#7ab860" opacity=".45"/>
+      <rect x="22" y="39" width="38" height="3" rx="1.5" fill="#7ab860" opacity=".45"/>
+      <rect x="22" y="44" width="3" height="5" rx="1" fill="#a0d878"/>
+      <path d="M2,60 Q5,58 10,58 L90,58 Q95,58 98,60 L100,68 Q100,70 98,70 L2,70 Q0,70 0,68 Z" fill="#2a3a1a" stroke="#3a6b2a" stroke-width="2"/>
+      <rect x="38" y="58" width="24" height="3" rx="1.5" fill="#1a2810"/>
+    </svg>
+    <p class="driveway-text">My driveway represents where I'm headed after everything this road has taught me. I was accepted into the UW Robinson Center program, and my goal is to study either computer science or applied mathematics at the University of Washington. From there, I want to become a quantitative analyst and use math, programming, and problem solving to work in finance. I chose a computer as my symbol because almost everything I'm working toward connects back to technology and analytical thinking. The road hasn't always been easy, but every waystation on this map, from learning discipline to taking risks, has helped prepare me for what comes next.</p>
+  </div>
+</section>
+
+<div class="road-end">Samarth &nbsp;·&nbsp; P2 Mr. Ball English</div>
+
+<!-- ══════════════════════════════
+     MODALS
+══════════════════════════════ -->
+
+<div class="modal" id="m1" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" onclick="closeModal('m1')"></div>
+  <div class="modal-panel">
+    <button class="modal-close" onclick="closeModal('m1')">✕</button>
+    <div class="modal-meta">Waystation 1 &nbsp;·&nbsp; Chapters 1–2</div>
+    <div class="modal-rule-line"></div>
+    <div class="modal-rule">Perspective shapes your experience.</div>
+    <div class="modal-section">
+      <div class="section-label book">From the Book</div>
+      <p class="modal-text">Trevor Noah describes a typical Sunday where his family attends not one but three different churches back to back. While his mother sees this as a meaningful expression of faith, Trevor dreads it, describing it as "a nine-hour slog" (Noah 17). Through this contrast, Noah shows how the same exact situation can feel completely different depending on how you look at it. His mother's perspective transforms an exhausting routine into something purposeful, while Trevor's makes it feel like a burden.</p>
+    </div>
+    <div class="modal-section">
+      <div class="section-label you">My Connection</div>
+      <p class="modal-text">I've experienced this same shift in perspective with mridanga, a traditional Indian drum I've been playing since I was 8 years old. A few weeks before a big chemistry test, I spent the whole day studying and was completely drained by the time I had to leave for temple to teach younger kids. I genuinely did not want to go. I dragged myself there anyway, and the moment I walked in, my students looked up and asked, "What are we going to learn today?" Something about that question hit me differently. I felt it in my heart that I needed to teach them. These kids were excited, and I was the reason they showed up. That one moment completely flipped how I felt about the whole day. What started as an obligation I was dreading turned into the best part of my Sunday.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="m2" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" onclick="closeModal('m2')"></div>
+  <div class="modal-panel">
+    <button class="modal-close" onclick="closeModal('m2')">✕</button>
+    <div class="modal-meta">Waystation 2 &nbsp;·&nbsp; Chapters 5–6</div>
+    <div class="modal-rule-line"></div>
+    <div class="modal-rule">Your environment doesn't define your potential.</div>
+    <div class="modal-section">
+      <div class="section-label book">From the Book</div>
+      <p class="modal-text">In Chapter 5, Trevor's mother is questioned by people around her for taking him to places like ice rinks and drive-in movies that were reserved for white people under apartheid. They saw it as pointless, but she disagreed. As she explains, "even if he never leaves the ghetto, he will know that the ghetto is not the world. If that is all I accomplish, I've done enough" (Noah 117). By exposing Trevor to a world beyond his immediate surroundings, his mother was quietly expanding how he saw himself and what he believed was possible for him.</p>
+    </div>
+    <div class="modal-section">
+      <div class="section-label you">My Connection</div>
+      <p class="modal-text">My parents did something similar with violin, though I didn't always appreciate it. They pushed me into it when I was young, and honestly I resented it a little at first. But as I kept playing, I slowly developed a real passion for it. Last December, when I was 15, that passion took me to Chennai, India, where I performed in various sabhas alongside senior violin players. In the middle of one performance with my ensemble, the famous music director AR Rahman walked into the venue. I was completely starstruck. But instead of freezing, something clicked and I immediately locked in and focused harder than I ever had, because I wanted him to notice my playing. That moment would never have happened if my parents hadn't pushed me into something I once didn't want to do. Just like Trevor's mother, they saw potential in me before I saw it in myself.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="m3" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" onclick="closeModal('m3')"></div>
+  <div class="modal-panel">
+    <button class="modal-close" onclick="closeModal('m3')">✕</button>
+    <div class="modal-meta">Waystation 3 &nbsp;·&nbsp; Chapters 7–8</div>
+    <div class="modal-rule-line"></div>
+    <div class="modal-rule">You can't own what you love.</div>
+    <div class="modal-section">
+      <div class="section-label book">From the Book</div>
+      <p class="modal-text">In Chapter 7, Trevor discovers that his dog Fufi, whom he believed was completely his, had been spending time with another family during the day. He felt betrayed at first, but eventually his mother helps him understand the truth. As Noah reflects, "you do not own the thing that you love" (Noah 153–154). The moment reframes love not as something you possess or control, but as something you simply experience. Fufi wasn't being disloyal; she was just living her life, and Trevor had to learn to accept that.</p>
+    </div>
+    <div class="modal-section">
+      <div class="section-label you">My Connection</div>
+      <p class="modal-text">I learned a version of this lesson in 3rd grade at Cascadia Elementary. I had a close group of friends I played football with at recess every day. Then I had to leave for two weeks to visit India because my grandfather was ill. When I came back, my friends had grown closer to each other and moved on to different sports, and they didn't include me anymore. I was furious. I went crying to my recess teacher, who told me to talk to them nicely and work it out. I didn't listen. Instead I held onto that anguish for a long time, avoiding them and feeling bitter, until my teacher eventually pushed me to sort it out again. Looking back, my friends weren't doing anything wrong. They were just living their lives while I was gone. I had treated the friendship like something I owned, and when it changed, I couldn't handle it, just like Trevor with Fufi.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="m4" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" onclick="closeModal('m4')"></div>
+  <div class="modal-panel">
+    <button class="modal-close" onclick="closeModal('m4')">✕</button>
+    <div class="modal-meta">Waystation 4 &nbsp;·&nbsp; Chapters 11–12</div>
+    <div class="modal-rule-line"></div>
+    <div class="modal-rule">Regret is worse than rejection, so take the risk.</div>
+    <div class="modal-section">
+      <div class="section-label book">From the Book</div>
+      <p class="modal-text">In Chapters 11–12, Trevor discovers that a girl he liked, Zaheera, had actually liked him back for a long time. But by the time he finds out, she has already moved to America. He never told her how he felt because he was too afraid of rejection, and now the chance is gone forever. As he reflects, "we spend so much time being afraid of failure, afraid of rejection. But regret is the thing we should fear most" (Noah 316). Trevor realizes that rejection at least gives you an answer and a chance to move on, but regret lingers because there is no closure, just the endless question of what could have happened.</p>
+    </div>
+    <div class="modal-section">
+      <div class="section-label you">My Connection</div>
+      <p class="modal-text">At the end of 9th grade, I had the chance to apply to MIT Beaverworks, a competitive summer program I really wanted to do. I kept putting it off because I convinced myself I wasn't good enough. Some of my friends were applying, and compared to their honors and awards, I felt like I didn't measure up. So I never submitted the application, and the deadline passed. For a long time after that I kept thinking about it, not because I definitely would have gotten in, but because I never even tried. That's what made it so hard to shake. A rejection letter would have hurt for a moment and then I could have moved on. Instead I was left with the worst question: what if? Reading Trevor's story about Zaheera made me realize that not trying isn't playing it safe. It's just choosing a different kind of pain, one that lasts a lot longer.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="m5" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" onclick="closeModal('m5')"></div>
+  <div class="modal-panel">
+    <button class="modal-close" onclick="closeModal('m5')">✕</button>
+    <div class="modal-meta">Waystation 5 &nbsp;·&nbsp; Chapters 15–16</div>
+    <div class="modal-rule-line"></div>
+    <div class="modal-rule">It's easy to ignore the impact of your actions when you can't see the person you're affecting.</div>
+    <div class="modal-section">
+      <div class="section-label book">From the Book</div>
+      <p class="modal-text">In Chapter 15, Trevor and his friends buy a stolen camera and when he turns it on, he finds photos of a white family's vacation. In that moment everything changes for him. As he reflects, "I haven't stolen a camera. I've stolen someone's memories. I've stolen part of someone's life" (Noah 324). The repetition of "I've stolen" shows how Trevor's thinking shifts in real time, from seeing it as a victimless crime to understanding there was a real human being on the other side of it. Once he could see the person he affected, he couldn't ignore the impact anymore.</p>
+    </div>
+    <div class="modal-section">
+      <div class="section-label you">My Connection</div>
+      <p class="modal-text">I experienced something similar in a group chat with a close friend. He started venting to me about how another person in his life was really annoying and that he couldn't stand being around them anymore. The only reason he stayed friends with them was because the other person was socially awkward and he was their only friend. I told my friend he should just talk to them directly, but honestly beyond that I didn't really think much about it. I never stopped to consider how that other person would feel if they ever found out. That's exactly what Trevor is talking about. When you can't see someone's face, it's easy to forget they're a real person with real feelings. Just like Trevor didn't think about the family until he saw their photos, I didn't think about that kid until right now.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="m6" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" onclick="closeModal('m6')"></div>
+  <div class="modal-panel">
+    <button class="modal-close" onclick="closeModal('m6')">✕</button>
+    <div class="modal-meta">Waystation 6 &nbsp;·&nbsp; Chapters 17–18</div>
+    <div class="modal-rule-line"></div>
+    <div class="modal-rule">Discipline from love is preparation, not punishment.</div>
+    <div class="modal-section">
+      <div class="section-label book">From the Book</div>
+      <p class="modal-text">In Chapter 17, Trevor comes home after spending a week in jail for driving a car with mismatched plates. His mother reveals she was the one who paid for his lawyer and bail, and then explains why she has always been so strict with him. As she tells him, "if I don't punish you, the world will punish you even worse. The world doesn't love you" (Noah 358). Her harshness was never random. It came from knowing that the system around them was unforgiving, and that small mistakes at home were better than big consequences in the real world.</p>
+    </div>
+    <div class="modal-section">
+      <div class="section-label you">My Connection</div>
+      <p class="modal-text">I understood this lesson the hard way one Wednesday night when I was on a call with a friend working on a big social studies project due the next day. My mom asked me to take out the trash, which is my weekly responsibility since the truck comes Thursday morning. I snapped back at her that I'd do it later and kept working. By the time I finished, I was too exhausted to follow through, and the next morning the truck came and went. The trash overflowed in our garage for the rest of the week. In the moment I thought my mom was being unreasonable since I had a real deadline to deal with. But the overflowing garage was a smaller version of exactly what she was warning me about. When you ignore your responsibilities because something feels more urgent, there are real consequences. She wasn't being strict to control me. She was teaching me that the world won't care about your excuses.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ── trees ── */
+  const treesEl = document.getElementById('trees');
+  const TREES = ['🌲','🌳','🌲','🌳','🌲'];
+  const lCol = document.createElement('div'); lCol.className = 'tree-col left';
+  const rCol = document.createElement('div'); rCol.className = 'tree-col right';
+  for (let i = 0; i < 22; i++) {
+    const tL = document.createElement('div'); tL.className = 'tree'; tL.textContent = TREES[i % TREES.length];
+    const tR = document.createElement('div'); tR.className = 'tree'; tR.textContent = TREES[(i+2) % TREES.length];
+    lCol.appendChild(tL); rCol.appendChild(tR);
+  }
+  treesEl.appendChild(lCol); treesEl.appendChild(rCol);
+
+  /* ── reveal on scroll ── */
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.ws-card, .driveway-card').forEach(el => obs.observe(el));
+
+  /* ── modals ── */
+  function openModal(id) {
+    const m = document.getElementById(id);
+    m.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    m.querySelector('.modal-panel').scrollTop = 0;
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape')
+      document.querySelectorAll('.modal.open').forEach(m => closeModal(m.id));
+  });
+</script>
+</body>
+</html>
